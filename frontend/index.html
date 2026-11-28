@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CV &amp; JD Extraction Workbench — Graduation Project</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">CJ</div>
+        <div>
+          <h1>CV &amp; JD Extraction Workbench</h1>
+          <p class="subtitle">FastAPI Interactive Endpoint Tester &bull; LinkedIn/ATS Scraping &amp; Native/OCR Document Parsing</p>
+        </div>
+      </div>
+
+      <div class="health-strip" id="health-strip">
+        <span class="status-pill status-loading" id="api-status-pill">
+          <span class="dot"></span>
+          <span id="api-status-text">Checking API...</span>
+        </span>
+        <span class="meta-chip" id="ocr-status-chip">OCR: --</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="refresh-health-btn" title="Check GET /api/v1/health">
+          Refresh Health
+        </button>
+        <a href="/docs" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
+          OpenAPI /docs &nearr;
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <nav class="main-tabs" role="tablist" aria-label="API Endpoint Sections">
+      <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="tab-jd">
+        <span class="tab-badge">POST</span>
+        Job Description Extractor
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="tab-doc">
+        <span class="tab-badge">POST</span>
+        PDF / Word Text + OCR
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="tab-cv">
+        <span class="tab-badge">POST</span>
+        CV Structured Extractor
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="tab-pipeline">
+        <span class="tab-badge">POST</span>
+        Combined CV + JD Pipeline
+      </button>
+    </nav>
+
+    <!-- TAB 1: JOB DESCRIPTION EXTRACTION -->
+    <section id="tab-jd" class="tab-panel active" role="tabpanel">
+      <div class="workspace-grid">
+        <div class="card input-card">
+          <div class="card-header">
+            <div>
+              <h2>Extract Job Description</h2>
+              <p class="endpoint-tag">POST /api/v1/jd/extract &bull; POST /api/v1/jd/extract-file</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="load-sample-jd-btn">
+              Load LinkedIn Sample
+            </button>
+          </div>
+
+          <div class="mode-switch" role="group" aria-label="JD Input Source">
+            <button type="button" class="mode-btn active" data-jd-mode="url-text">URL / Text / HTML</button>
+            <button type="button" class="mode-btn" data-jd-mode="file">Upload JD Document (.pdf / .docx)</button>
+          </div>
+
+          <form id="jd-url-form" class="stack-form">
+            <div class="field">
+              <label for="jd-url-input">LinkedIn or Hiring Platform Job URL</label>
+              <input
+                type="url"
+                id="jd-url-input"
+                placeholder="https://www.linkedin.com/jobs/search-results/?currentJobId=4492927711..."
+              />
+              <small class="field-hint">Supports LinkedIn (search-results or view URLs), Greenhouse, Lever, Ashby, Workable, Indeed, Wuzzuf, or company career pages.</small>
+            </div>
+
+            <div class="field">
+              <label for="jd-text-input">Job Description Text (Direct or Fallback if URL requires login)</label>
+              <textarea
+                id="jd-text-input"
+                rows="10"
+                placeholder="Paste 'About the job' text from LinkedIn or any job board..."
+              ></textarea>
+            </div>
+
+            <details class="optional-details">
+              <summary>Optional: Raw Job Page HTML</summary>
+              <div class="field mt-sm">
+                <textarea
+                  id="jd-html-input"
+                  rows="4"
+                  placeholder="Paste raw page HTML containing JSON-LD JobPosting or job description markup..."
+                ></textarea>
+              </div>
+            </details>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="jd-submit-btn">
+                Extract Job Description
+              </button>
+              <button type="button" class="btn btn-ghost" id="jd-clear-btn">Clear</button>
+            </div>
+          </form>
+
+          <form id="jd-file-form" class="stack-form hidden">
+            <div class="dropzone" data-dropzone="jd-file-input">
+              <input type="file" id="jd-file-input" accept=".pdf,.docx,.doc" />
+              <div class="dropzone-content">
+                <div class="dropzone-icon">&uarr;</div>
+                <p class="dropzone-title" id="jd-file-label">Drop a JD file (.pdf, .docx, .doc) or click to browse</p>
+                <p class="dropzone-sub">Up to 20 MiB &bull; Automatic OCR on non-native pages</p>
+              </div>
+            </div>
+
+            <label class="checkbox-row">
+              <input type="checkbox" id="jd-force-ocr" />
+              <span>Force OCR (<code>?force_ocr=true</code>) even if native text exists</span>
+            </label>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Extract JD from File</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card output-card">
+          <div class="card-header">
+            <div>
+              <h2>JD Extraction Result</h2>
+              <p class="meta-line" id="jd-response-meta">Submit a job URL, text, or document to inspect output.</p>
+            </div>
+            <div class="view-pills" data-viewer="jd">
+              <button type="button" class="pill-btn active" data-view="visual">Visual</button>
+              <button type="button" class="pill-btn" data-view="text">Raw Text</button>
+              <button type="button" class="pill-btn" data-view="json">JSON</button>
+            </div>
+          </div>
+
+          <div id="jd-error-box" class="alert alert-error hidden"></div>
+          <div id="jd-empty-state" class="empty-state">
+            Click <strong>Load LinkedIn Sample</strong> and press <strong>Extract Job Description</strong> to test live extraction.
+          </div>
+
+          <div id="jd-result-wrapper" class="hidden">
+            <div class="result-pane" data-pane="jd-visual" id="jd-visual-pane"></div>
+            <div class="result-pane hidden" data-pane="jd-text">
+              <div class="code-toolbar">
+                <span>Normalized Job Text</span>
+                <button type="button" class="btn btn-ghost btn-sm" data-copy-target="jd-raw-text-pre">Copy Text</button>
+              </div>
+              <pre class="code-block" id="jd-raw-text-pre"></pre>
+            </div>
+            <div class="result-pane hidden" data-pane="jd-json">
+              <div class="code-toolbar">
+                <span>Response &amp; <code>JD_json_contract.json</code> Payload</span>
+                <div class="toolbar-btns">
+                  <button type="button" class="btn btn-ghost btn-sm" data-copy-target="jd-json-pre">Copy JSON</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="jd-download-json-btn">Download .json</button>
+                </div>
+              </div>
+              <pre class="code-block" id="jd-json-pre"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DOCUMENT TEXT + OCR EXTRACTION -->
+    <section id="tab-doc" class="tab-panel" role="tabpanel">
+      <div class="workspace-grid">
+        <div class="card input-card">
+          <div class="card-header">
+            <div>
+              <h2>Document Text &amp; OCR Extractor</h2>
+              <p class="endpoint-tag">POST /api/v1/documents/extract-text</p>
+            </div>
+          </div>
+
+          <form id="doc-extract-form" class="stack-form">
+            <div class="dropzone" data-dropzone="doc-file-input">
+              <input type="file" id="doc-file-input" accept=".pdf,.docx,.doc" />
+              <div class="dropzone-content">
+                <div class="dropzone-icon">&uarr;</div>
+                <p class="dropzone-title" id="doc-file-label">Drop a PDF or Word document (.pdf, .docx, .doc)</p>
+                <p class="dropzone-sub">Native text extracted directly; scanned/image pages automatically run RapidOCR</p>
+              </div>
+            </div>
+
+            <label class="checkbox-row">
+              <input type="checkbox" id="doc-force-ocr" />
+              <span>Force OCR on all pages/images (<code>?force_ocr=true</code>) to test OCR directly</span>
+            </label>
+
+            <div class="info-callout">
+              <strong>Sample files available in workspace:</strong>
+              <code>samples/sample_native_cv.pdf</code> (text-native) and
+              <code>samples/sample_scanned_ocr_cv.pdf</code> (image-only scanned PDF).
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="doc-submit-btn">Extract Text</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card output-card">
+          <div class="card-header">
+            <div>
+              <h2>Extracted Text &amp; Page Diagnostics</h2>
+              <p class="meta-line" id="doc-response-meta">Upload a PDF or Word file to inspect native vs. OCR extraction.</p>
+            </div>
+            <div class="view-pills" data-viewer="doc">
+              <button type="button" class="pill-btn active" data-view="visual">Pages &amp; Text</button>
+              <button type="button" class="pill-btn" data-view="json">JSON</button>
+            </div>
+          </div>
+
+          <div id="doc-error-box" class="alert alert-error hidden"></div>
+          <div id="doc-empty-state" class="empty-state">
+            Upload any <code>.pdf</code>, <code>.docx</code>, or <code>.doc</code> file to inspect page-by-page extraction methods (<code>native</code>, <code>ocr</code>, or <code>hybrid</code>).
+          </div>
+
+          <div id="doc-result-wrapper" class="hidden">
+            <div class="result-pane" data-pane="doc-visual" id="doc-visual-pane"></div>
+            <div class="result-pane hidden" data-pane="doc-json">
+              <div class="code-toolbar">
+                <span>DocumentTextResponse JSON</span>
+                <button type="button" class="btn btn-ghost btn-sm" data-copy-target="doc-json-pre">Copy JSON</button>
+              </div>
+              <pre class="code-block" id="doc-json-pre"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CV STRUCTURED EXTRACTION -->
+    <section id="tab-cv" class="tab-panel" role="tabpanel">
+      <div class="workspace-grid">
+        <div class="card input-card">
+          <div class="card-header">
+            <div>
+              <h2>Candidate CV Extractor</h2>
+              <p class="endpoint-tag">POST /api/v1/cv/extract</p>
+            </div>
+          </div>
+
+          <form id="cv-extract-form" class="stack-form">
+            <div class="dropzone" data-dropzone="cv-file-input">
+              <input type="file" id="cv-file-input" accept=".pdf,.docx,.doc" />
+              <div class="dropzone-content">
+                <div class="dropzone-icon">&uarr;</div>
+                <p class="dropzone-title" id="cv-file-label">Drop Candidate CV (.pdf, .docx, .doc)</p>
+                <p class="dropzone-sub">Validates output strictly against <code>schemas/CV_json_contract.json</code></p>
+              </div>
+            </div>
+
+            <label class="checkbox-row">
+              <input type="checkbox" id="cv-force-ocr" />
+              <span>Force OCR rasterization (<code>?force_ocr=true</code>)</span>
+            </label>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="cv-submit-btn">Extract Structured CV</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card output-card">
+          <div class="card-header">
+            <div>
+              <h2>Structured Candidate Profile</h2>
+              <p class="meta-line" id="cv-response-meta">Upload a resume to inspect extracted profile fields.</p>
+            </div>
+            <div class="view-pills" data-viewer="cv">
+              <button type="button" class="pill-btn active" data-view="visual">Profile</button>
+              <button type="button" class="pill-btn" data-view="text">Raw Text</button>
+              <button type="button" class="pill-btn" data-view="json">JSON</button>
+            </div>
+          </div>
+
+          <div id="cv-error-box" class="alert alert-error hidden"></div>
+          <div id="cv-empty-state" class="empty-state">
+            Upload a candidate resume (native or scanned) to extract contact details, skills, experience, education, and projects.
+          </div>
+
+          <div id="cv-result-wrapper" class="hidden">
+            <div class="result-pane" data-pane="cv-visual" id="cv-visual-pane"></div>
+            <div class="result-pane hidden" data-pane="cv-text">
+              <div class="code-toolbar">
+                <span>Extracted CV Text</span>
+                <button type="button" class="btn btn-ghost btn-sm" data-copy-target="cv-raw-text-pre">Copy Text</button>
+              </div>
+              <pre class="code-block" id="cv-raw-text-pre"></pre>
+            </div>
+            <div class="result-pane hidden" data-pane="cv-json">
+              <div class="code-toolbar">
+                <span>CVExtractionResponse JSON</span>
+                <div class="toolbar-btns">
+                  <button type="button" class="btn btn-ghost btn-sm" data-copy-target="cv-json-pre">Copy JSON</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="cv-download-json-btn">Download .json</button>
+                </div>
+              </div>
+              <pre class="code-block" id="cv-json-pre"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: COMBINED CV + JD PIPELINE -->
+    <section id="tab-pipeline" class="tab-panel" role="tabpanel">
+      <div class="workspace-grid">
+        <div class="card input-card">
+          <div class="card-header">
+            <div>
+              <h2>Combined CV + JD Pipeline</h2>
+              <p class="endpoint-tag">POST /api/v1/extractions/cv-jd</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="pipeline-sample-jd-btn">
+              Fill Sample JD
+            </button>
+          </div>
+
+          <form id="pipeline-form" class="stack-form">
+            <div class="field">
+              <label>1. Candidate CV Document (.pdf, .docx, .doc)</label>
+              <div class="dropzone dropzone-compact" data-dropzone="pipeline-cv-input">
+                <input type="file" id="pipeline-cv-input" accept=".pdf,.docx,.doc" />
+                <div class="dropzone-content">
+                  <p class="dropzone-title" id="pipeline-file-label">Select or drop Candidate CV</p>
+                </div>
+              </div>
+            </div>
+
+            <label class="checkbox-row">
+              <input type="checkbox" id="pipeline-force-ocr" />
+              <span>Force OCR on CV document</span>
+            </label>
+
+            <div class="field">
+              <label for="pipeline-jd-url">2. Job URL (Optional if JD Text supplied)</label>
+              <input
+                type="url"
+                id="pipeline-jd-url"
+                placeholder="https://www.linkedin.com/jobs/search-results/?currentJobId=4492927711..."
+              />
+            </div>
+
+            <div class="field">
+              <label for="pipeline-jd-text">3. Job Description Text (Direct or Fallback)</label>
+              <textarea
+                id="pipeline-jd-text"
+                rows="7"
+                placeholder="Paste job description text..."
+              ></textarea>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="pipeline-submit-btn">
+                Run Combined Extraction
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card output-card">
+          <div class="card-header">
+            <div>
+              <h2>Combined Pipeline Output</h2>
+              <p class="meta-line" id="pipeline-response-meta">Upload a CV and provide a JD to extract both contracts together.</p>
+            </div>
+            <div class="view-pills" data-viewer="pipeline">
+              <button type="button" class="pill-btn active" data-view="visual">Skill Overlap &amp; Summary</button>
+              <button type="button" class="pill-btn" data-view="json">Combined JSON</button>
+            </div>
+          </div>
+
+          <div id="pipeline-error-box" class="alert alert-error hidden"></div>
+          <div id="pipeline-empty-state" class="empty-state">
+            Extracts both <code>CVData</code> and <code>JDData</code> in one call and previews matched vs. missing skills.
+          </div>
+
+          <div id="pipeline-result-wrapper" class="hidden">
+            <div class="result-pane" data-pane="pipeline-visual" id="pipeline-visual-pane"></div>
+            <div class="result-pane hidden" data-pane="pipeline-json">
+              <div class="code-toolbar">
+                <span>CombinedExtractionResponse JSON</span>
+                <div class="toolbar-btns">
+                  <button type="button" class="btn btn-ghost btn-sm" data-copy-target="pipeline-json-pre">Copy JSON</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="pipeline-download-json-btn">Download .json</button>
+                </div>
+              </div>
+              <pre class="code-block" id="pipeline-json-pre"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
