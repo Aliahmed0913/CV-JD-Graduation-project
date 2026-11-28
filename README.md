@@ -91,11 +91,3 @@ To regenerate the example JSON files:
 ```
 
 The real-document regression test is skipped if its sample files or `pdfplumber` are unavailable. Accuracy on unrelated CV layouts and JDs still needs varied samples and manual review. Scanned PDF OCR depends on Tesseract and Poppler.
-
-## Limitations
-
-This is a deterministic rule-based extractor. Section headings, dates, role grouping, and preferred/mandatory wording vary across documents, so review output before downstream use. Skill extraction reads explicit CV skill-list items and recognizable phrases; it cannot assess proficiency or verify a claimed skill. O*NET source and processed datasets are not included in this checkout; the matcher uses them only when processed files are supplied. Scanned PDFs need Tesseract and Poppler.
-
-## Cleanup audit
-
-The cleanup removed generated Python bytecode caches and unused implementation details: an unreferenced import, an unused project-parser argument, and a DOCX traversal helper whose behavior was redundant with `cell.text`. No application modules were removed. `app_extraction.py` remains optional because it provides a separate interface; the backend service does not depend on it. Both JSON contracts, the O*NET notebook, README, and tests remain required project artifacts. No `requirements.txt` exists, so there were no dependency declarations to prune. No O*NET source or processed dataset was present or removed.
