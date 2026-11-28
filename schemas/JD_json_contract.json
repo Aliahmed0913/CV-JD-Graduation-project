@@ -1,0 +1,95 @@
+
+{
+
+  "job_information": {
+    "job_title": null,
+    "alternative_job_titles": [],
+    "company": null,
+    "department": null,
+    "location": null,
+    "employment_type": null,
+    "work_arrangement": null,
+    "seniority_level": null,
+    "industry": null
+  },
+
+  "job_summary": null,
+
+  "experience_requirements": {
+    "minimum_years": null,
+    "maximum_years": null,
+    "required_experience": [],
+    "preferred_experience": []
+  },
+
+  "skills": {
+    "required": [
+      {
+        "name": null,
+        "category": null,
+        "importance": "mandatory",
+        "minimum_proficiency": null,
+        "evidence": null
+      }
+    ],
+    "preferred": [
+      {
+        "name": null,
+        "category": null,
+        "importance": "preferred",
+        "minimum_proficiency": null,
+        "evidence": null
+      }
+    ]
+  },
+
+  "responsibilities": [
+    {
+      "task": null,
+      "related_skills": [],
+      "importance": null,
+      "evidence": null
+    }
+  ],
+
+  "education_requirements": {
+    "minimum_education_level": null,
+    "required_degrees": [],
+    "preferred_degrees": [],
+    "required_fields_of_study": [],
+    "preferred_fields_of_study": []
+  },
+
+  "certifications": {
+    "required": [],
+    "preferred": []
+  },
+
+  "language_requirements": [
+    {
+      "name": null,
+      "minimum_proficiency": null,
+      "importance": null
+    }
+  ],
+
+  "technical_requirements": {
+    "tools": [],
+    "frameworks": [],
+    "platforms": [],
+    "methodologies": []
+  },
+
+  "additional_requirements": {
+    "soft_skills": [],
+    "other_requirements": []
+  },
+
+  "keywords": [],
+
+  "extraction_metadata": {
+    "document_language": null,
+    "pages_processed": null,
+    "extraction_warnings": []
+  }
+}

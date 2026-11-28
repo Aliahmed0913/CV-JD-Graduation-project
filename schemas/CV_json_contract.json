@@ -1,0 +1,102 @@
+
+{
+
+  "personal_information": {
+    "full_name": null,
+    "email": null,
+    "phone": null,
+    "location": null,
+    "linkedin_url": null,
+    "github_url": null,
+    "portfolio_url": null
+  },
+
+  "professional_summary": null,
+
+  "career_information": {
+    "current_job_title": null,
+    "target_job_titles": [],
+    "seniority_level": null,
+    "total_experience_years": null
+  },
+
+  "skills": [
+    {
+      "name": null,
+      "category": null,
+      "proficiency": null,
+      "evidence": null
+    }
+  ],
+
+  "languages": [
+    {
+      "name": null,
+      "proficiency": null
+    }
+  ],
+
+  "work_experience": [
+    {
+      "job_title": null,
+      "company": null,
+      "location": null,
+      "employment_type": null,
+      "start_date": null,
+      "end_date": null,
+      "is_current": null,
+      "description": null,
+      "responsibilities": [],
+      "achievements": [],
+      "technologies": [],
+      "evidence": null
+    }
+  ],
+
+  "education": [
+    {
+      "degree": null,
+      "field_of_study": null,
+      "institution": null,
+      "education_level": null,
+      "start_date": null,
+      "end_date": null,
+      "grade": null
+    }
+  ],
+
+  "projects": [
+    {
+      "name": null,
+      "description": null,
+      "role": null,
+      "technologies": [],
+      "responsibilities": [],
+      "achievements": [],
+      "project_url": null
+    }
+  ],
+
+  "certifications": [
+    {
+      "name": null,
+      "issuer": null,
+      "issue_date": null,
+      "expiration_date": null,
+      "credential_url": null
+    }
+  ],
+
+  "achievements": [],
+  "publications": [],
+  "volunteer_experience": [],
+  "additional_information": [],
+
+  "keywords": [],
+
+  "extraction_metadata": {
+    "document_language": null,
+    "pages_processed": null,
+    "extraction_warnings": []
+  }
+}
